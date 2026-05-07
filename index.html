@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carousel Studio</title>
+<style>
+/* ═══════════════════════════════════════════
+   FONTS & RESET
+═══════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap');
+
+@font-face {
+  font-family: 'AreaNormal';
+  src: url('/fonts/Area_Normal_Bold.otf') format('opentype');
+  font-weight: 700;
+}
+@font-face {
+  font-family: 'AreaNormal';
+  src: url('/fonts/Area_Normal_SemiBold.otf') format('opentype');
+  font-weight: 600;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #090909;
+  --surface:   #111111;
+  --surface2:  #161616;
+  --border:    #1e1e1e;
+  --border2:   #2a2a2a;
+  --text:      #e8e8e8;
+  --subtext:   #777777;
+  --muted:     #444444;
+  --accent:    #ffffff;
+  --green:     #22c55e;
+  --red:       #ef4444;
+  --amber:     #f59e0b;
+
+  --slide-w: 300px;
+  --slide-h: 375px;
+  --font-ui: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+.topbar {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  background: var(--accent);
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+}
+.brand-mark svg { width: 12px; height: 12px; }
+.brand-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.brand-sub {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  border-left: 1px solid var(--border2);
+  padding-left: 10px;
+  margin-left: 2px;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 2px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.nav-tab {
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--subtext);
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.14s;
+  background: none;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--text); background: var(--surface); border-color: var(--border2); }
+
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 6px 14px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-ui);
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.03em;
+  transition: all 0.14s;
+  white-space: nowrap;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--subtext);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: #3a3a3a; background: var(--surface); }
+.btn-white {
+  background: var(--accent);
+  color: #000;
+  font-weight: 600;
+}
+.btn-white:hover { background: #e0e0e0; }
+.btn-white:disabled { background: var(--surface2); color: var(--muted); cursor: not-allowed; border: 1px solid var(--border); }
+.btn svg { flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════ */
+.page { display: none; flex: 1; overflow: hidden; }
+.page.active { display: flex; }
+
+/* ═══════════════════════════════════════════
+   STUDIO PAGE
+═══════════════════════════════════════════ */
+#studioPage { flex-direction: row; }
+
+/* LEFT SIDEBAR */
+.sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.sidebar-section {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 9px;
+  font-weight: 500;
+}
+
+.brief-textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 9px 10px;
+  resize: none;
+  height: 86px;
+  font-family: var(--font-ui);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.brief-textarea:focus { border-color: var(--border2); }
+.brief-textarea::placeholder { color: var(--muted); font-style: italic; }
+
+.gen-buttons { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+
+.gen-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.14s;
+  letter-spacing: 0.02em;
+}
+.gen-btn-primary {
+  background: var(--surface2);
+  color: var(--text);
+}
+.gen-btn-primary:hover { background: #1e1e1e; border-color: #3a3a3a; }
+.gen-btn-deep {
+  background: transparent;
+  color: var(--subtext);
+  border-style: dashed;
+}
+.gen-btn-deep:hover { color: var(--text); border-color: var(--border2); }
+.gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* SLIDES LIST */
+.slides-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slide-item {
+  padding: 9px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.12s;
+}
+.slide-item:hover { background: var(--surface); }
+.slide-item.active { background: var(--surface2); border-color: var(--border2); }
+.slide-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+.slide-item-label {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.slide-item-num {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.slide-item-preview {
+  font-size: 11px;
+  color: var(--subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.add-slide {
+  margin: 8px;
+  padding: 8px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.14s;
+}
+.add-slide:hover { border-color: var(--border2); color: var(--subtext); }
+
+/* CANVAS AREA */
+.canvas-wrap {
+  flex: 1;
+  overflow: auto;
+  background: #060606;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 36px 32px;
+  gap: 0;
+}
+
+.canvas-row {
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+}
+
+/* SLIDE CARD */
+.slide-card {
+  width: var(--slide-w);
+  height: var(--slide-h);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+  background: #0f0f0f;
+}
+.slide-card:hover { box-shadow: 0 0 0 1px rgba(255,255,255,0.15); }
+.slide-card.selected { box-shadow: 0 0 0 2px #fff; }
+
+.slide-num-tag {
+  position: absolute;
+  top: 8px; left: 10px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  font-family: var(--font-mono);
+  z-index: 10;
+}
+
+/* Slide BG */
+.slide-bg {
+  position: absolute; inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+.slide-overlay {
+  position: absolute; inset: 0;
+}
+/* Hook overlay: gradient bottom heavy */
+.hook-overlay {
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.80) 0%,
+    rgba(0,0,0,0.35) 45%,
+    rgba(0,0,0,0.0) 100%);
+}
+/* Body overlay: gradient bottom heavy + grayscale filter on bg */
+.body-overlay {
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.90) 0%,
+    rgba(0,0,0,0.55) 45%,
+    rgba(0,0,0,0.2) 100%);
+}
+.body-card .slide-bg { filter: grayscale(100%) contrast(1.05); }
+
+/* Text positioning — scaled from 1080×1350 to 300×375
+   Hook: left=86→24px, bottom=142→39px, right=134→37px
+   Body: left=70→19px, bottom=109→30px, right=70→19px
+*/
+.hook-text {
+  position: absolute;
+  left: 24px; bottom: 39px; right: 37px;
+  font-family: 'AreaNormal', 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 17.7px; /* 63.58/1080*300 */
+  line-height: 1.325;
+  color: #fff;
+  z-index: 5;
+}
+.body-text {
+  position: absolute;
+  left: 19px; bottom: 30px; right: 19px;
+  font-family: 'AreaNormal', 'Helvetica Neue', Helvetica, sans-serif;
+  font-weight: 600;
+  font-size: 8.9px; /* 32/1080*300 */
+  line-height: 1.53;
+  color: #fff;
+  z-index: 5;
+}
+
+/* No image placeholder */
+.no-image {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.12);
+}
+.no-image svg { opacity: 0.5; }
+.no-image span { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* RIGHT PANEL */
+.right-panel {
+  width: 228px;
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.rpanel-section {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.rpanel-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.rpanel-title {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.type-badge {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  color: var(--subtext);
+}
+
+.field-label {
+  font-size: 10px;
+  color: var(--subtext);
+  margin-bottom: 5px;
+}
+.field-textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.55;
+  padding: 8px 9px;
+  resize: none;
+  font-family: var(--font-ui);
+  outline: none;
+  min-height: 88px;
+  transition: border-color 0.15s;
+}
+.field-textarea:focus { border-color: var(--border2); }
+.char-row {
+  display: flex; justify-content: flex-end;
+  margin-top: 4px;
+  font-size: 9px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+/* Image Drop */
+.img-drop {
+  border: 1px dashed var(--border2);
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.14s;
+  min-height: 110px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 16px 12px;
+}
+.img-drop:hover { border-color: #3a3a3a; background: var(--surface2); }
+.img-drop.has-img { padding: 0; border-color: var(--border2); min-height: unset; }
+.img-drop.has-img:hover { background: transparent; }
+.img-drop img { width: 100%; display: block; max-height: 160px; object-fit: cover; border-radius: 3px; }
+.img-drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.img-drop-label {
+  font-size: 10px;
+  color: var(--muted);
+  line-height: 1.5;
+  pointer-events: none;
+}
+.img-drop svg { opacity: 0.3; }
+.img-clear {
+  position: absolute; top: 5px; right: 5px;
+  background: rgba(0,0,0,0.75);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 9px; padding: 2px 6px;
+  cursor: pointer;
+  display: none;
+  z-index: 5;
+}
+.img-drop.has-img:hover .img-clear { display: block; }
+
+.del-btn {
+  width: 100%; margin-top: 10px;
+  padding: 7px;
+  background: transparent;
+  border: 1px solid #2d1515;
+  border-radius: 4px;
+  color: #5a2222;
+  font-size: 11px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.del-btn:hover { background: #1a0a0a; border-color: #4a2020; color: #aa4444; }
+.del-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+.rpanel-empty {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 32px 20px;
+  text-align: center;
+}
+.rpanel-empty svg { opacity: 0.2; }
+.rpanel-empty p { font-size: 11px; line-height: 1.6; }
+
+/* STATUS BAR */
+.statusbar {
+  height: 26px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.status-pill {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+.status-pill.green { color: var(--green); }
+.status-pill.amber { color: var(--amber); }
+
+/* ═══════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════ */
+#settingsPage {
+  flex-direction: row;
+  overflow: auto;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 24px;
+  background: var(--bg);
+}
+
+.settings-container {
+  width: 100%;
+  max-width: 580px;
+}
+
+.settings-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+.settings-subtitle {
+  font-size: 12px;
+  color: var(--subtext);
+  margin-bottom: 36px;
+  line-height: 1.5;
+}
+
+.settings-group {
+  margin-bottom: 28px;
+}
+.settings-group-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-row {
+  margin-bottom: 16px;
+}
+.settings-row-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.settings-row-hint {
+  font-size: 11px;
+  color: var(--subtext);
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.settings-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.settings-input:focus { border-color: #3a3a3a; }
+.settings-input::placeholder { color: var(--muted); font-family: var(--font-ui); font-style: italic; }
+
+.settings-textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  resize: vertical;
+  min-height: 90px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.settings-textarea:focus { border-color: #3a3a3a; }
+
+.settings-select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 12px;
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23555' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.settings-select:focus { border-color: #3a3a3a; }
+
+.key-preview-row {
+  display: flex; align-items: center; gap: 8px; margin-top: 8px;
+}
+.key-preview {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--green);
+  background: #0a1a0f;
+  border: 1px solid #143020;
+  border-radius: 3px;
+  padding: 3px 8px;
+}
+.key-preview.no-key { color: var(--amber); background: #1a1500; border-color: #302800; }
+
+.settings-save-row {
+  display: flex; justify-content: flex-end;
+  margin-top: 24px;
+  gap: 10px;
+}
+
+.save-feedback {
+  font-size: 11px;
+  color: var(--green);
+  align-self: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.save-feedback.visible { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 44px; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 12px;
+  color: var(--text);
+  z-index: 1000;
+  opacity: 0;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { border-color: #4a1f1f; color: #ef8080; }
+.toast.success { border-color: #1a3a25; color: #5fca85; }
+
+/* ═══════════════════════════════════════════
+   LOADING OVERLAY
+═══════════════════════════════════════════ */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(3px);
+  z-index: 500;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.loading-spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 13px; color: var(--subtext); }
+.loading-step { font-size: 10px; color: var(--muted); font-family: var(--font-mono); }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Generating carousel...</div>
+  <div class="loading-step" id="loadingStep"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="4" height="10" rx="1" fill="#000"/>
+        <rect x="7" y="1" width="4" height="10" rx="1" fill="#000" opacity="0.5"/>
+      </svg>
+    </div>
+    <span class="brand-name">Carousel Studio</span>
+    <span class="brand-sub">Instagram AI</span>
+  </div>
+
+  <div class="topbar-nav">
+    <button class="nav-tab active" onclick="showPage('studio')">Studio</button>
+    <button class="nav-tab" onclick="showPage('settings')">Settings</button>
+  </div>
+
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+    <button class="btn btn-white" id="exportBtn" onclick="exportPNG()" disabled>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export 1080×1350
+    </button>
+  </div>
+</div>
+
+<!-- ══════════ STUDIO PAGE ══════════ -->
+<div class="page active" id="studioPage">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="section-label">Story Brief</div>
+      <textarea class="brief-textarea" id="storyBrief" placeholder="e.g. Jay-Z's business empire beyond music"></textarea>
+      <div class="gen-buttons">
+        <button class="gen-btn gen-btn-primary" id="genBtn" onclick="generate(false)">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Generate with AI
+        </button>
+        <button class="gen-btn gen-btn-deep" id="genDeepBtn" onclick="generate(true)">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Deep Research Mode
+        </button>
+      </div>
+    </div>
+
+    <div class="section-label" style="padding:12px 14px 0; margin-bottom:0;">Slides</div>
+    <div class="slides-list" id="slidesList"></div>
+    <button class="add-slide" onclick="addBodySlide()">+ Add Body Slide</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="canvas-row" id="canvasRow"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel" id="rightPanel">
+    <div class="rpanel-empty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <rect x="3" y="3" width="7" height="18" rx="1"/>
+        <rect x="14" y="3" width="7" height="18" rx="1"/>
+      </svg>
+      <p>Select a slide to<br>edit content and<br>upload an image</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ SETTINGS PAGE ══════════ -->
+<div class="page" id="settingsPage">
+  <div class="settings-container">
+    <div class="settings-title">Settings</div>
+    <div class="settings-subtitle">Configure your OpenAI API key and writing preferences. Your key is stored securely on the server.</div>
+
+    <!-- API KEY -->
+    <div class="settings-group">
+      <div class="settings-group-label">OpenAI API Key</div>
+      <div class="settings-row">
+        <div class="settings-row-label">API Key</div>
+        <div class="settings-row-hint">Enter your OpenAI key. It is stored on the server and never exposed to the browser after saving.</div>
+        <input class="settings-input" type="password" id="settingsKey" placeholder="sk-..." autocomplete="off" />
+        <div class="key-preview-row">
+          <div class="key-preview no-key" id="keyPreview">No key saved</div>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">Model</div>
+        <div class="settings-row-hint">GPT-4o gives the best results. GPT-3.5 Turbo is faster and cheaper.</div>
+        <select class="settings-select" id="settingsModel">
+          <option value="gpt-4o">GPT-4o (Recommended)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+          <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- WRITING STYLE -->
+    <div class="settings-group">
+      <div class="settings-group-label">Writing Style</div>
+      <div class="settings-row">
+        <div class="settings-row-label">Style Prompt</div>
+        <div class="settings-row-hint">Describe how you want the AI to write. This gets passed with every generation request.</div>
+        <textarea class="settings-textarea" id="settingsStyle" placeholder="e.g. Editorial, engaging, concise. Write like a music journalist for a premium Hip Hop blog..."></textarea>
+      </div>
+    </div>
+
+    <!-- SAVE -->
+    <div class="settings-save-row">
+      <span class="save-feedback" id="saveFeedback">✓ Saved successfully</span>
+      <button class="btn btn-ghost" onclick="loadSettings()">Reset</button>
+      <button class="btn btn-white" onclick="saveSettings()">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <span class="status-pill" id="statSlides">0 slides</span>
+  <span class="status-pill">1080 × 1350 px</span>
+  <span class="status-pill" id="statMsg"></span>
+  <span class="status-pill" id="statKey" style="margin-left:auto;"></span>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let slides = [];
+let activeIdx = null;
+
+// ══════════════════════════════════════════
+// PAGE NAV
+// ══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id + 'Page').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase() === id) t.classList.add('active');
+  });
+  if (id === 'settings') loadSettings();
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+async function loadSettings() {
+  try {
+    const res = await fetch('/api/settings');
+    const data = await res.json();
+    document.getElementById('settingsModel').value = data.model || 'gpt-4o';
+    document.getElementById('settingsStyle').value = data.writingStyle || '';
+    const kp = document.getElementById('keyPreview');
+    if (data.hasKey) {
+      kp.textContent = data.keyPreview;
+      kp.className = 'key-preview';
+      document.getElementById('statKey').textContent = '● Key configured';
+      document.getElementById('statKey').className = 'status-pill green';
+    } else {
+      kp.textContent = 'No key saved';
+      kp.className = 'key-preview no-key';
+      document.getElementById('statKey').textContent = '○ No API key';
+      document.getElementById('statKey').className = 'status-pill amber';
+    }
+  } catch(e) {
+    console.error('Settings load error', e);
+  }
+}
+
+async function saveSettings() {
+  const key = document.getElementById('settingsKey').value.trim();
+  const model = document.getElementById('settingsModel').value;
+  const style = document.getElementById('settingsStyle').value.trim();
+
+  const body = { model, writingStyle: style };
+  if (key) body.openaiKey = key;
+
+  try {
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('settingsKey').value = '';
+      const fb = document.getElementById('saveFeedback');
+      fb.classList.add('visible');
+      setTimeout(() => fb.classList.remove('visible'), 2500);
+      loadSettings();
+      toast('Settings saved', 'success');
+    }
+  } catch(e) {
+    toast('Failed to save settings', 'error');
+  }
+}
+
+// ══════════════════════════════════════════
+// GENERATE
+// ══════════════════════════════════════════
+async function generate(deepMode) {
+  const brief = document.getElementById('storyBrief').value.trim();
+  if (!brief) { toast('Please enter a story brief first', 'error'); return; }
+
+  showLoading(true, deepMode
+    ? 'Researching topic...'
+    : 'Generating carousel...',
+    deepMode ? 'Step 1 of 2: Deep research' : '');
+
+  const endpoint = deepMode ? '/api/research' : '/api/generate';
+
+  try {
+    if (deepMode) {
+      setLoadingStep('Step 1 of 2: Researching topic...');
+    }
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ brief })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      throw new Error(data.error || 'Generation failed');
+    }
+
+    if (deepMode) setLoadingStep('Step 2 of 2: Writing carousel copy...');
+
+    slides = [{ type: 'hook', text: data.hook, image: null }];
+    data.body.forEach(p => slides.push({ type: 'body', text: p, image: null }));
+    activeIdx = 0;
+
+    render();
+    document.getElementById('exportBtn').disabled = false;
+    toast(`Generated ${slides.length} slides`, 'success');
+    setStatus(deepMode ? 'Deep research complete' : 'Generated successfully');
+  } catch(err) {
+    toast(err.message, 'error');
+    if (err.message.includes('API key') || err.message.includes('key')) {
+      setTimeout(() => showPage('settings'), 800);
+    }
+  } finally {
+    showLoading(false);
+  }
+}
+
+// ══════════════════════════════════════════
+// SLIDES CRUD
+// ══════════════════════════════════════════
+function addBodySlide() {
+  slides.push({ type: 'body', text: '', image: null });
+  activeIdx = slides.length - 1;
+  render();
+}
+
+function deleteSlide(i) {
+  if (slides[i].type === 'hook') return;
+  slides.splice(i, 1);
+  activeIdx = Math.min(i, slides.length - 1);
+  if (slides.length === 0) activeIdx = null;
+  render();
+}
+
+function selectSlide(i) {
+  activeIdx = i;
+  render();
+}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function render() {
+  renderList();
+  renderCanvas();
+  renderRight();
+  document.getElementById('statSlides').textContent =
+    slides.length + ' slide' + (slides.length !== 1 ? 's' : '');
+  document.getElementById('exportBtn').disabled = slides.length === 0;
+}
+
+function renderList() {
+  const el = document.getElementById('slidesList');
+  el.innerHTML = '';
+  slides.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'slide-item' + (i === activeIdx ? ' active' : '');
+    d.onclick = () => selectSlide(i);
+    const label = s.type === 'hook' ? 'HOOK' : 'BODY';
+    const preview = s.text || (s.type === 'hook' ? 'Hook headline...' : 'Body paragraph...');
+    d.innerHTML = `
+      <div class="slide-item-top">
+        <span class="slide-item-label">${label}</span>
+        <span class="slide-item-num">${String(i + 1).padStart(2,'0')}</span>
+      </div>
+      <div class="slide-item-preview">${preview}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function renderCanvas() {
+  const row = document.getElementById('canvasRow');
+  row.innerHTML = '';
+
+  slides.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = `slide-card ${s.type === 'body' ? 'body-card' : ''} ${i === activeIdx ? 'selected' : ''}`;
+    card.onclick = () => selectSlide(i);
+
+    // Number tag
+    const numTag = document.createElement('div');
+    numTag.className = 'slide-num-tag';
+    numTag.textContent = `${String(i+1).padStart(2,'0')} · ${s.type.toUpperCase()}`;
+    card.appendChild(numTag);
+
+    // BG image
+    if (s.image) {
+      const bg = document.createElement('div');
+      bg.className = 'slide-bg';
+      bg.style.backgroundImage = `url(${s.image})`;
+      card.appendChild(bg);
+
+      const ov = document.createElement('div');
+      ov.className = `slide-overlay ${s.type === 'hook' ? 'hook-overlay' : 'body-overlay'}`;
+      card.appendChild(ov);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'no-image';
+      ph.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Drop image</span>`;
+      card.appendChild(ph);
+    }
+
+    // Text
+    if (s.text) {
+      const t = document.createElement('div');
+      t.className = s.type === 'hook' ? 'hook-text' : 'body-text';
+      t.textContent = s.text;
+      card.appendChild(t);
+    }
+
+    row.appendChild(card);
+  });
+}
+
+function renderRight() {
+  const panel = document.getElementById('rightPanel');
+  if (activeIdx === null || activeIdx >= slides.length) {
+    panel.innerHTML = `<div class="rpanel-empty">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/>
+      </svg>
+      <p>Select a slide to<br>edit content and<br>upload an image</p>
+    </div>`;
+    return;
+  }
+
+  const s = slides[activeIdx];
+  const isHook = s.type === 'hook';
+
+  panel.innerHTML = `
+    <div class="rpanel-section">
+      <div class="rpanel-header">
+        <span class="rpanel-title">SLIDE ${activeIdx + 1}</span>
+        <span class="type-badge">${isHook ? 'HOOK' : 'BODY'}</span>
+      </div>
+      <div class="field-label">${isHook ? 'Headline' : 'Paragraph'}</div>
+      <textarea class="field-textarea" id="slideText" oninput="onTextInput(this.value)">${s.text}</textarea>
+      <div class="char-row"><span id="charCount">${s.text.length} chars</span></div>
+    </div>
+
+    <div class="rpanel-section">
+      <div class="rpanel-header">
+        <span class="rpanel-title">IMAGE</span>
+      </div>
+      <div class="img-drop ${s.image ? 'has-img' : ''}" id="imgDrop"
+           ondragover="event.preventDefault()"
+           ondrop="onDrop(event)">
+        ${s.image
+          ? `<img src="${s.image}" /><button class="img-clear" onclick="clearImg(event)">✕ Remove</button>`
+          : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+             <div class="img-drop-label">Drop image or click to upload<br>PNG, JPG${!isHook ? ' — renders B&W' : ''}</div>`
+        }
+        <input type="file" accept="image/png,image/jpeg,image/webp" onchange="onFileSelect(event)" />
+      </div>
+
+      ${!isHook
+        ? `<button class="del-btn" onclick="deleteSlide(${activeIdx})">Delete Slide</button>`
+        : `<div style="margin-top:9px;font-size:10px;color:var(--muted)">Cover slide cannot be deleted</div>`
+      }
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════════
+function onTextInput(val) {
+  if (activeIdx === null) return;
+  slides[activeIdx].text = val;
+  const cc = document.getElementById('charCount');
+  if (cc) cc.textContent = val.length + ' chars';
+  renderCanvas();
+  renderList();
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  readImage(file);
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  readImage(file);
+}
+
+function readImage(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    slides[activeIdx].image = ev.target.result;
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImg(e) {
+  e.stopPropagation();
+  slides[activeIdx].image = null;
+  render();
+}
+
+// ══════════════════════════════════════════
+// EXPORT
+// ══════════════════════════════════════════
+function exportPNG() {
+  toast('Export: In the full Vercel deployment, each slide renders at 1080×1350 PNG via html2canvas. Integrated on final delivery.', 'success');
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function clearAll() {
+  if (slides.length > 0 && !confirm('Clear all slides?')) return;
+  slides = []; activeIdx = null;
+  document.getElementById('storyBrief').value = '';
+  document.getElementById('exportBtn').disabled = true;
+  render();
+  setStatus('Cleared');
+}
+
+function showLoading(show, text, step) {
+  const el = document.getElementById('loadingOverlay');
+  el.classList.toggle('show', show);
+  if (text) document.getElementById('loadingText').textContent = text;
+  if (step !== undefined) document.getElementById('loadingStep').textContent = step;
+  document.getElementById('genBtn').disabled = show;
+  document.getElementById('genDeepBtn').disabled = show;
+}
+
+function setLoadingStep(s) {
+  document.getElementById('loadingStep').textContent = s;
+}
+
+function setStatus(msg) {
+  document.getElementById('statMsg').textContent = msg;
+  setTimeout(() => { document.getElementById('statMsg').textContent = ''; }, 4000);
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+loadSettings();
+render();
+</script>
+</body>
+</html>
